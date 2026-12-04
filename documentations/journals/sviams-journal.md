@@ -1,112 +1,13 @@
-# SVIAMS Journal
-
-_This file joins two earlier files: Part 1, the text as first supplied by the team, and Part 2, the working draft._
-
----
-
-## Part 1: Text as supplied
-
-SVIAMS: A Handheld Automated Gate Verification and Vehicle Inspection System Combining Plate Recognition and RFID Card Verification
+# SVIAMS: A Handheld Automated Gate Verification and Vehicle Inspection System Combining Plate Recognition and RFID Card Verification
 
 Abubakar S.O, et al
 Department of Mechatronics Engineering, Federal University of Agriculture, Abeokuta.
 
-Abstract
-
-Keywords: RFID, Automated gate, Vehicle inspection, Plate Recognition, embedded systems
-
-Introduction
-1.1
-In the Federal University of Agriculture, Abeokuta, there was a need to identify and tag each privately-owned vehicle that went into the campus every day. So the management decided to implement a manual system of handing out plastic tags and manually filling out the tag number against the plate number of the vehicle in a paperback book. But there were problems with that system. It was painfully slow, there was no secure database, information recorded could not be sourced and accessed easily. So we decided to build the SVIAMS.
-This paper presents SVIAMS, a handheld unit built on a Raspberry Pi 4 that checks both at once. At entry it binds a registered RFID card to the plate read at the gate. At exit it reads the card and the plate again and reports whether they match. Every check is logged in a local database that an administrator can review.
-The contributions are:
-
-1. A portable, battery-powered gate checker that pairs a plate read with an RFID card read.
-2. A plate recognition model trained on real plates from the FUNAAB gate and a strict Nigerian plate format.
-3. An evaluation of the model on a cleaned test set and on fresh gate plates captured with the device's own camera. The second result is still to come.
-
-* 1.2 Statement of the Problem
-* 1.3 Aim and Objectives of the Study
-* 1.4 Research Significance / Justification
-* 1.5 Scope and Limitations
-* 1.6 Contribution of the Research
-
-2. Literature Review
-Reviews existing research and identifies the gap your project addresses.
-
-* 2.1 Conceptual Review
-* 2.2 Review of Existing Systems / Related Technologies
-* 2.3 Review of Related Studies
-* 2.4 Comparison of Existing Approaches
-* 2.5 Identified Research Gap
-
-3. Methodology
-Explains how the research was designed, developed and conducted.
-
-* 3.1 Research Design
-* 3.2 System Requirements and Specifications
-* 3.3 System Architecture
-* 3.4 Hardware Design
-* 3.5 Software Design
-* 3.6 System Development / Implementation
-* 3.7 Algorithms and Workflow
-* 3.8 Testing and Evaluation Method
-* 3.9 Data Collection and Analysis
-
-4. Results
-Presents the actual outcomes of your implementation and experiments.
-
-* 4.1 Prototype / System Implementation Results
-* 4.2 Hardware Testing Results
-* 4.3 Software Testing Results
-* 4.4 Performance Evaluation
-* 4.5 Tables, Graphs, Images and Measurements
-
-5. Discussion
-Interprets the results and explains their meaning.
-
-* 5.1 Interpretation of Results
-* 5.2 System Performance Analysis
-* 5.3 Comparison with Previous Studies
-* 5.4 Strengths of the Developed System
-* 5.5 Challenges and Limitations
-
-6. Conclusion and Future Work
-
-* Summarizes the findings and states what can be improved in future research.
-* 6.1 Conclusion
-* 6.2 Recommendations
-* 6.3 Future Work
-
-End matter
-Acknowledgment (optional)
-References
-
-* All cited sources.
-* IEEE numbered citation format, e.g., [1], [2], [3].
-
-Appendices (optional)
-
-* Circuit diagrams
-* Detailed algorithms or source-code extracts
-* Additional test data
-* Questionnaire or evaluation forms
-* Detailed component specifications
-
-
----
-
-## Part 2: Working draft
-
-# SVIAMS: A Handheld Automated Gate Verification and Vehicle Inspection System Combining Plate Recognition and RFID Card Verification
-
-Abubakar S.O, et al. Department of Mechatronics Engineering, Federal University of Agriculture, Abeokuta.
-
-**Keywords:** RFID, Automated gate, Vehicle inspection, Plate Recognition, embedded systems
-
 ## Abstract
 
-_To be written last, once results exist._
+At the Federal University of Agriculture, Abeokuta (FUNAAB), vehicles entering the campus are tagged by hand and recorded against their plate numbers in a paperback book. The method is slow, has no secure database, and cannot show that the vehicle leaving is the one that entered. This paper presents SVIAMS, a handheld, battery-powered unit that verifies a vehicle with two independent identifiers: its number plate and a reusable RFID tag. At entry, the gateman photographs the plate, an on-device model reads it, and the plate is logged together with the tag issued to the vehicle. At exit, the tag is scanned and the plate read again, and the system checks the plate against the entry record, tolerating a difference of one character. A confidence threshold of 0.85 and a logged guard override keep a person in control of uncertain reads. The unit is built on a Raspberry Pi 4B with a CSI camera, an RC522 reader and a 3.5 inch touchscreen, and an admin website manages tags and visit history. Plate reading uses a YOLOv8n detector and an LPRNet reader trained on 1,791 Nigerian vehicle images, 720 verified plate crops and 20,000 synthetic plates. On dataset test splits the reader reaches 91.7% exact match and the full pipeline about 93 to 94%. These figures are not yet validated on live Pi-camera images, and the battery supply is not yet reliable, so both are reported as limitations.
+
+**Keywords:** RFID, Automated gate, Vehicle inspection, Plate Recognition, embedded systems
 
 ## 1. Introduction
 
@@ -114,226 +15,249 @@ _To be written last, once results exist._
 
 In the Federal University of Agriculture, Abeokuta, there was a need to identify and tag each privately-owned vehicle that went into the campus every day. So the management decided to implement a manual system of handing out plastic tags and manually filling out the tag number against the plate number of the vehicle in a paperback book. But there were problems with that system. It was painfully slow, there was no secure database, and information recorded could not be sourced and accessed easily. So we decided to build SVIAMS.
 
-This paper presents SVIAMS, a handheld unit built on a Raspberry Pi 4 that reads a vehicle's plate and the driver's RFID card and checks them against each other. At entry it binds a registered RFID card to the plate read at the gate. At exit it reads the card and the plate again and reports whether they match. Every check is logged in a local database that an administrator can review.
+SVIAMS is a handheld unit built on a Raspberry Pi 4 that checks each vehicle with two independent identifiers, its number plate and a reusable RFID tag. At entry the vehicle is issued a tag and the plate and tag are logged together. At exit the tag is scanned, the plate is read again, and the system checks the plate against the entry record. Every check is stored in a local database that an administrator can review. The system verifies and logs; it does not operate a barrier.
 
 ### 1.2 Statement of the Problem
 
-The paper-book tag system is slow, so queues form at the gate. The records are not secured, and a past entry cannot be found without searching the book page by page. The system also cannot show that the vehicle leaving carries the tag it entered with, because a tag number written in a book is not checked against anything at exit.
+The paper-book tag system has three weaknesses. It is slow, because each vehicle must wait while its plate is read and written in the book. It has no secure database, so records can be altered or lost. And its information cannot be sourced and accessed easily, since a past entry can only be found by turning through pages.
+
+It also cannot show that the vehicle leaving is the vehicle that entered. A tag number written in a book is not checked against the vehicle at exit, so a tag can pass from one vehicle to another unnoticed.
 
 ### 1.3 Aim and Objectives of the Study
 
-The aim is to design and build a handheld unit that verifies a vehicle at the gate by pairing its plate with an RFID card.
+The aim is to design and build a low-cost, handheld unit that verifies that the vehicle leaving is the vehicle that entered, using its plate and a reusable RFID tag, with an interface a gateman can use.
 
 The objectives are to:
 
-1. Read the plate from a photograph taken at the gate, with exact-match accuracy at or above a target the team sets before testing.
-2. Read an RFID card and identify it by its UID.
-3. Bind a card to a plate at entry and compare the two at exit, giving one of five outcomes.
-4. Store every check in a secured database that an administrator can search by date, plate, card and result.
-5. Run on battery power and show results on a touchscreen for the gate operator.
+1. Read the plate from a photograph taken at the gate, using a model that runs on the unit itself.
+2. Issue a reusable RFID tag at entry, log the plate and tag together, and check them at exit.
+3. Keep a person in control of uncertain reads, through a confidence threshold, manual correction and a logged override.
+4. Store every visit in a database that an administrator can search, filter and export.
+5. Run from a battery, with a touchscreen for the gateman, within a budget of about ₦250,000 to ₦300,000.
 
 ### 1.4 Research Significance / Justification
 
-The system replaces a paper book with a searchable log and a check at exit. It is portable, so it works at any gate without fixed installation, and it uses low-cost parts (Raspberry Pi, a CSI camera and an RC522 reader).
+The system replaces a paper book with a searchable record and an exit check, and it uses two independent identifiers instead of one. The agreed bill of materials is ₦285,338, against ₦734,500 for the earlier proposal that used a Raspberry Pi 5 and Camera Module 3. The interface is a touchscreen with a live camera preview, like a phone camera app, so the gateman can centre the plate before capture. Expected users are staff, students and visitors, mainly with private vehicles.
 
 ### 1.5 Scope and Limitations
 
-- One gate, one handheld unit, used by a gate operator.
-- Nigerian plates in the LLL-NNN-LL format.
-- The unit does not control a barrier.
-- The plate model has been tested on a cleaned test set. Testing on fresh gate plates with the device's own camera is still to come.
+- One handheld unit, used by a gateman at a school gate.
+- Standard Nigerian plates. Irregular and dealer plates were excluded from reader training.
+- The system verifies and logs. It does not open or close a barrier.
+- Plate accuracy is measured on dataset test splits. It has not yet been measured systematically on photographs from the Pi camera in outdoor conditions.
+- The battery supply is not yet reliable (Section 4.2).
 
 ### 1.6 Contribution of the Research
 
-1. A portable, battery-powered gate checker that pairs a plate read with an RFID card read.
-2. A plate recognition model trained on real plates from the FUNAAB gate and a strict Nigerian plate format.
-3. An evaluation of the model on a cleaned test set and on fresh gate plates captured with the device's own camera. (The second result is still to come. Remove this contribution if the blind test is not done before submission.)
+1. A low-cost, dual-verification handheld system that pairs a number plate with a reusable RFID tag.
+2. A lightweight plate recognition pipeline, a YOLOv8n detector and an LPRNet reader, trained on a locally collected Nigerian plate dataset and run on a Raspberry Pi CPU.
+3. A human-in-the-loop design: a confidence threshold, fuzzy matching at exit, and a logged guard override.
 
 ## 2. Literature Review
 
-This chapter reviews the technologies SVIAMS uses and the studies closest to it. Only sources I have opened are cited so far.
-
 ### 2.1 Conceptual Review
 
-Three ideas underpin the system: automatic plate recognition (ANPR), which finds a plate in an image and reads its characters; RFID, where a reader identifies a card by its unique ID (UID); and an embedded web application, here Flask on a Raspberry Pi with an SQLite database.
-
-- [ ] Add one cited reference per concept (ANPR survey, RFID/NFC basics, Raspberry Pi and Flask).
+Automatic number plate recognition (ANPR) finds a plate in an image and reads its characters. A survey of ANPR algorithms notes that accuracy can fall with plate condition, camera quality, lighting, motion blur, weather and hardware limits, and points to integration with RFID, GPS and Android platforms [3]. RFID identifies a tag by a unique ID read over short range, so it needs no image. The two methods fail in different ways, so using both gives two-factor verification of a vehicle.
 
 ### 2.2 Review of Existing Systems / Related Technologies
 
-Fixed gate systems use cameras, access cards and barriers. Mobile approaches run plate recognition on a phone or a small computer.
-
-- [ ] Add commercial or deployed gate systems, with sources.
+Campus and access-control systems have used plate recognition, RFID, or both. Mohandes et al. combined RFID and ALPR to control vehicle access to Makkah during Pilgrimage seasons: authorised vehicles carry passive tags, and ALPR identifies vehicles without tags [4]. Chisowa built a two-factor authentication system for vehicle parking at the University of Zambia that combines ANPR and RFID with five configurable states using OR and AND logic [5]. Widianto et al. developed an automatic parking system based on RFID and vehicle plate number recognition, using a camera and an Arduino Uno [6].
 
 ### 2.3 Review of Related Studies
 
-Yaacob et al. applied image-processing-based plate recognition to monitor vehicle entry and exit at a university campus gate, to work alongside existing access cards and gate remotes. They report 91.58% detection accuracy, a 91% segmentation rate and 80% recognition accuracy [1]. Liew studied plate recognition with a moving camera on Android, using Sobel edge detection and morphology to find the plate and a CNN or feed-forward network to classify each character. The CNN performed better; the page opened gives no accuracy figures [2].
-
-- [ ] Open the CAPSI 2025 page (aisel.aisnet.org/capsi2025/9) and IEEE abstract 10525336 and send me the title and abstract, so they can be added here.
-- [ ] Send the ResearchGate PDF on Android CNN plate recognition as a file.
+Yaacob et al. applied image-processing-based plate recognition to monitor vehicle entry and exit at a university campus gate, to work alongside existing access cards and gate remotes. They report 91.58% detection accuracy, a 91% segmentation rate and 80% recognition accuracy [1]. Liew studied plate recognition with a moving camera on Android, using Sobel edge detection and morphology to find the plate and a CNN or feed-forward network to classify each character. The CNN performed better; the source gives no accuracy figures [2]. Mohandes et al. tested their system over two pilgrimage seasons. The RFID subsystem identified all passing vehicles at speeds up to 100 km/h, and ALPR reached 94% recognition for vehicles without tags [4]. Chisowa's survey at the University of Zambia found difficulty finding parking, car theft and manual access control, and most respondents recommended an electronic system; the prototype was built with Arduino and no quantitative performance results are reported [5].
 
 ### 2.4 Comparison of Existing Approaches
 
 | Work | Method | Reported result | Limitation relevant here |
 | --- | --- | --- | --- |
-| Yaacob et al., 2021 [1] | Image processing, campus gate | 91.58% detection, 80% recognition | Plate only; no card check; hardware not stated |
-| Liew, 2019 [2] | Sobel + morphology, character CNN, Android | Not stated on the page | Moving-camera setting; no card check |
-| SVIAMS | LPRNet on cropped plates, RFID card pairing, handheld Pi | 76.24% exact match, cleaned test set | Blind-camera test pending |
+| Yaacob et al., 2021 [1] | Image processing, campus gate | 91.58% detection, 80% recognition | Plate only; no tag check |
+| Liew, 2019 [2] | Sobel + morphology, character CNN, Android | Not stated | Moving-camera setting; no tag check |
+| Mohandes et al., 2016 [4] | RFID plus ALPR, Makkah access control | RFID: all vehicles to 100 km/h; ALPR: 94% on untagged vehicles | Tags issued per authorised vehicle; ALPR used for untagged vehicles |
+| Chisowa, 2019 [5] | ANPR plus RFID, two-factor, Arduino prototype | No quantitative results reported | Parking-space control; prototype only |
+| Widianto et al., 2017 [6] | RFID plus plate recognition, Arduino Uno | Not stated in the source reviewed | Parking system |
+| SVIAMS | YOLOv8n + LPRNet on a Pi, reusable RFID tag pool, handheld | 91.7% reader exact match, about 93 to 94% end to end (dataset splits) | Not yet validated on live Pi-camera images |
 
 The figures are not directly comparable: the studies use different datasets and different definitions of accuracy. SVIAMS reports exact match, meaning every character is correct.
 
 ### 2.5 Identified Research Gap
 
-The studies opened so far read plates and do not pair the read with a card carried by the driver. Do not state this as the gap until you have searched for plate-plus-RFID gate systems and checked the two unopened links.
+Systems that combine RFID with plate recognition already exist [4]-[6], so the gap is not the pairing itself. Among the studies reviewed here, none describes a handheld, battery-powered unit used by a gateman, a pool of reusable tags issued at entry and returned at exit, or a plate model trained on Nigerian plates and run on a single-board computer. SVIAMS addresses that combination, with a guard-in-the-loop design for uncertain reads. The review covers a small number of sources and is not exhaustive.
 
 ## 3. Methodology
 
 ### 3.1 Research Design
 
-The work followed a design-and-build approach: define requirements, design the hardware and software, build and integrate them, then test against the objectives in Section 1.3.
+The work followed a design-and-build approach. The design started from a senior group's formal proposal, changed form factor and components on the supervisor's direction, and was built and tested in stages: hardware bring-up, software, model training and deployment, then integration.
 
 ### 3.2 System Requirements and Specifications
 
-- Read a plate and a card at the gate, one vehicle at a time.
-- Give one of five outcomes: ASSIGNED, MATCH, MISMATCH, NO PLATE, NO CARD.
-- Log every ASSIGNED, MATCH and MISMATCH check.
-- Let an administrator register cards, change card status and search the log.
-- Run from a battery, with a touchscreen for the operator.
+- Photograph a plate and read its text on the device.
+- Read an RFID tag and bind it to the plate at entry.
+- At exit, check the tag and the plate against the entry record.
+- Let the gateman correct a low-confidence read or override a result, with both logged.
+- Provide a touchscreen interface with a live camera preview.
+- Let an administrator manage tags, search visits and export records.
+- Run from a battery.
+
+The design moved through several decisions. Both ANPR and RFID are used, not either alone. Reusable physical tags are assigned at entry and returned at exit, following the senior group's proposal, instead of permanent per-vehicle cards. The form factor moved from a fixed toll-gate style unit to a handheld, POS-style device. There is no gate actuation. A live touchscreen preview replaced an earlier ultrasonic-trigger idea. The supervisor required an interactive system, and a senior advised designing the battery management properly instead of using raw cells.
 
 ### 3.3 System Architecture
 
-A single Flask application on the Raspberry Pi serves the operator screen and the admin panel. It calls a camera module, a plate-reading module and a card-reading module, and stores results in SQLite.
+A single Raspberry Pi handles the camera, the plate model, RFID, the display and the local database. The kiosk application on the touchscreen is the gateman's interface, and an admin website on the same unit manages tags and visit records.
 
-- [ ] Insert the block diagram as Figure 1 (from the team guide).
+Other designs were researched and not adopted: ESP32-CAM ANPR projects (including cloud-based OCR), an RFID-based ESP32 smart parking project, and a hybrid ESP32 plus Pi design with a miniature barrier gate.
 
 ### 3.4 Hardware Design
 
-| Part | Role |
+| Part | Detail |
 | --- | --- |
-| Raspberry Pi 4 (2 GB) | Runs the plate model, web app and database |
-| CSI camera (Picamera2) | Captures the plate image |
-| RC522 RFID reader (SPI, 3.3 V only) | Reads the card UID |
-| 3.5 inch touchscreen, about 480x320 (HDMI/USB) | Operator screen in a Chromium kiosk window |
-| 2S 18650 pack, BMS, XL4015 converter at 5.15 V, 3 A fuse, USB-C | Battery power |
+| Computer | Raspberry Pi 4B, 2 GB |
+| Camera | Raspberry Pi 5 MP CSI camera (OV5647 sensor) |
+| Display | 3.5 inch KeDei HDLCD (KD0350AV02): HDMI video with SPI resistive touch (ADS7846 controller) |
+| RFID | MFRC522 (RC522) reader on SPI1, powered at 3.3 V |
+| Tags | 10 tags: white IC cards and blue key fobs |
+| Battery | 2S pack of MOTOMA LCR18650 2000 mAh cells with an 8 A 2S BMS |
+| Power conversion | XL4015 buck converter set to 5.15 V, 2.5 to 3 A fuse, rocker switch, cut USB-C cable into the Pi |
+| Charging | Charging module outputting about 8.4 V into the BMS charge pads |
+| Enclosure | 3D-printed, designed in SolidWorks |
 
-- [ ] Add the wiring diagram (Figure 2) and the power budget.
+The display occupies Pi header pins 1 to 4 and 19 to 26, so the RC522 was moved to SPI1 (overlay `spi1-1cs`): SDA to pin 12, SCK to 40, MOSI to 38, MISO to 35, RST to 29, 3.3 V to pin 17 and GND to pin 14. The display's touch is read over SPI0 with the `ads7846` overlay.
+
+The enclosure follows the form in the proposal's CAD figures: a POS-style slab with the screen on top and a rounded grip at the rear. The Pi sits on the display header, the RFID board sits under a thin skin below the display, and the battery, BMS and buck converter sit in the rear bulge. The camera is on the underside, with a button near the grip and a power switch. It is designed as hollow shells with screws or snap clips, and printing is arranged through the department (budget about ₦30,000).
 
 ### 3.5 Software Design
 
-SQLite holds three tables: `tags` (registered cards and the plate assigned to each), `transactions` (every logged check) and `admins`. Each tag change and its log row are saved in one database transaction. An operator override records the reason only.
+The Pi runs Raspberry Pi OS with the labwc Wayland compositor. All code is Python, in a virtual environment under the project folder.
+
+**Kiosk application (PyQt5).** A fullscreen touch interface with a live camera preview, entry and exit modes, a dashboard, an on-screen keypad for manual plate entry, a result page, a tag registration screen (tap a new tag to register it) and a power menu (Shutdown, Reboot, Close app, Cancel). Old records are purged automatically on a timer, so data is kept for a limited period.
+
+**Admin website (Flask).** It runs as a systemd service on port 5000 with HTTP basic authentication, and the password is read from an environment variable. Its pages are Tags (add, delete, mark lost or available; issued tags cannot be deleted), Visits (search by plate or tag, filter by date or overrides, force exit), Events (log) and Export (CSV by date range). It uses a green school-portal theme with sidebar navigation, card layout and status badges for inside, override, lost and issued.
 
 ### 3.6 System Development / Implementation
 
-The backend (database, decision rules, Flask routes) was written first with mock plate and card readings, so the logic could be tested before the hardware was connected. The camera, RFID and plate-reading modules are then connected in turn.
+Development proceeded in stages: bring-up of the display, touch and RFID reader; the kiosk application; the admin website; then model training and deployment. At start-up, the labwc autostart file rotates the display 90 degrees, waits 8 seconds, sets the Wayland environment variables and launches the kiosk application, with output appended to a log file.
 
-- [ ] Update this paragraph as each hardware module is completed.
+Problems met and how they were solved:
+
+- **Display and touch.** The unit is an HDMI display with SPI touch, not an SPI-only display. Touch worked after using the `ads7846` overlay, rotating the screen with `wlr-randr`, and adding a libinput calibration matrix combining rotation with offset and scale corrections measured from corner taps. The driver ignored range parameters, so calibration was placed in the udev rule. A later offset on the on-screen keyboard was corrected by adjusting the matrix offset.
+- **RFID header conflict.** The display occupies the header pins the RC522 would normally use, so the reader was moved to SPI1.
+- **RFID silent after boot.** From autostart the reader opened but returned nothing for a while, though it worked when run by hand. The cause was reader state at start-up. The fix creates the reader lazily and re-initialises it every 3 seconds until the first successful read, then every 30 seconds. The first read after boot can take a second or two.
+- **Camera access.** Pipewire and wireplumber held the camera device nodes and were disabled, which also disables audio, not needed by the kiosk.
+- **Autostart reliability.** A delay, explicit Wayland environment variables and a log file were added.
 
 ### 3.7 Algorithms and Workflow
 
-At entry, a card with no plate assigned is bound to the plate read at the gate (ASSIGNED). At exit, the plate read is compared with the plate stored on the card.
+**Entry.** The gateman captures the plate. The recogniser returns the plate text and a confidence, and the app then polls the RFID reader. The plate and tag are logged together.
 
-| Outcome | Meaning | Logged |
-| --- | --- | --- |
-| ASSIGNED | An available card was bound to the plate at entry | Yes |
-| MATCH | The plate read equals the stored plate | Yes |
-| MISMATCH | The plate read differs from the stored plate | Yes |
-| NO PLATE | No confident plate read | No |
-| NO CARD | No card read in time | No |
+**Exit.** The tag is scanned and the plate must match the entry record. Matching accepts a difference of one character, to tolerate OCR slips. A read below the confidence threshold of 0.85 is shown to the gateman to review or correct. A guard override is possible, and overrides and guard edits are logged.
 
-The plate model is LPRNet (high-resolution variant) taking a cropped plate resized to 192x48 pixels. A probabilistic format corrector forces the output into the pattern LLL-NNN-LL, and a read that cannot be made to fit is rejected. Training used about 500 real FUNAAB gate plate crops, synthetic plates and Albumentations augmentation. The plan for the Pi is ONNX Runtime with a NumPy decoder.
+**Plate recognition pipeline.** A YOLOv8n detector finds the plate, the crop is widened by a margin of 0.12, and an LPRNet reader (under 160k parameters) reads the text. Both are exported to ONNX (detector 12.2 MB, reader 3.1 MB) and run on the Pi CPU. A first test of Tesseract alone on 13 full-vehicle photographs gave 0% exact matches because there was no plate detection or cropping stage, so the pipeline was rebuilt around a detector and a reader.
 
-- [ ] Insert the entry and exit flow chart as Figure 3.
-- [ ] Get from the trainer: epochs, batch size, optimiser, train/validation/test split sizes, how the test set was cleaned, the confidence threshold, and how plates are cropped.
+**Training.** Training ran on a Kaggle T4 GPU. The detector was fine-tuned from a pretrained YOLOv8n. The reader was pretrained on synthetic plates and then fine-tuned on real crops.
 
 ### 3.8 Testing and Evaluation Method
 
-Plate accuracy is measured as exact match: a read counts only if every character is correct. It is measured on the cleaned test set and on a blind set of 50 to 100 fresh gate plates photographed with the Pi camera. The decision rules are tested with scripted cases for each of the five outcomes, and card-read reliability, response time and battery life are measured on the finished unit.
+The detector is evaluated with mAP50 and mAP50-95, precision and recall on a held-out test split. The reader is evaluated on exact match, where every character must be correct, and on character accuracy. The full pipeline is evaluated end to end on the 72 test plates at crop margins from 0.10 to 0.15. A capture-saving step and a command-line test script were added so that failures on live images can be collected and analysed.
 
 ### 3.9 Data Collection and Analysis
 
-The plate data are real crops from the FUNAAB gate plus synthetic plates. Results are reported as percentages and times, in tables and charts.
-
-- [ ] State how the blind-test plates are collected and annotated, and how many.
+- **Detector data:** 1,791 Nigerian vehicle images with plate boxes, compiled from four annotators' files in different formats, including flipped, blurred and low-light variants. The split is 1,404 / 198 / 189 for training, validation and test.
+- **Reader data:** 720 verified standard-plate crops, split 565 / 83 / 72. Irregular and dealer plates were excluded.
+- **Synthetic data:** 20,000 synthetic plates for reader pretraining.
+- **Leakage control:** splits were made by a hash of the plate text, and verified to have no leakage. A corrections file tracks label fixes, including 51 mirrored images that were corrected.
 
 ## 4. Results
 
-Only one result exists so far. Every other row is a measurement still to be taken, and none of them should be filled with an estimate.
-
 ### 4.1 Prototype / System Implementation Results
 
-- [ ] Add photos of the assembled unit and screenshots of the operator screen and admin panel (Figures 4 to 6).
+The kiosk application, the admin website and the plate pipeline have been built and run on the Raspberry Pi 4B. The display, touch and RFID reader work after the fixes in Section 3.6, and the 3D enclosure has been fully designed. Printing and assembly of the enclosure, with ventilation for the charger and buck converter, are still to be completed.
 
 ### 4.2 Hardware Testing Results
 
-- [ ] Card-read success rate over a set number of taps.
-- [ ] Battery life under normal use, and measured supply voltage.
+**Touch and RFID.** The resistive touchscreen needs a firm press in some areas, and increasing the `xohms` parameter to 600 made touch worse and was reverted. After the start-up fix, the RFID reader reads reliably, with the first read after boot taking about one to two seconds.
+
+**Power.** The battery pack does not yet power the Pi reliably. The first full assembly was covered and glued, and the battery would not power the system, so the charger was connected. The charging module overheated, the hot glue melted and smoke appeared; the Pi was not damaged. A plausible cause is a charger running near its current limit (about 3 A into a 2000 mAh pack) while also feeding the Pi, inside a sealed enclosure. After rework, the pack still browns out the Pi, and the BMS was observed not to output the full battery voltage. The next diagnostic steps are to read the Pi's throttle status for undervoltage and to measure the pack voltage at the BMS output and the buck output at the Pi end of the cable during boot. For demonstrations the Pi can be powered from a 5 V 3 A supply or a PD power bank set to 5 V.
 
 ### 4.3 Software Testing Results
 
-- [ ] Results of scripted tests for each of the five outcomes.
+The kiosk application and admin website were tested by running them on the unit during bring-up, and the problems found are listed in Section 3.6. No formal pass-fail test suite results have been recorded for the software.
 
 ### 4.4 Performance Evaluation
 
-| Measure | Result | Status |
-| --- | --- | --- |
-| Exact match, cleaned test set | 76.24% | Reported by the trainer, 13 November 2026 |
-| Exact match, blind set of fresh gate plates (Pi camera) | Not measured | Needs 50 to 100 annotated plates |
-| Inference time per plate on the Pi 4 | Not measured | After ONNX export |
-| Time from capture to result | Not measured | After integration |
+| Stage | Result |
+| --- | --- |
+| Detector (test split) | mAP50 0.995, mAP50-95 about 0.885, precision and recall 1.0 |
+| Reader (test, 72 crops) | 91.7% exact match, 97.7% character accuracy; 6 of 72 wrong |
+| End to end on PC (72 plates) | About 93 to 94% exact match at crop margins 0.10 to 0.15 |
+
+Synthetic pretraining raised validation exact match from 80.7% (real data only) to 94.0%. An earlier version of the model, before the data fixes, reported 85% character accuracy and 58% full-plate match; the figures above supersede it.
+
+Typical reader errors were dropped or swapped single characters, and look-alike characters such as B and 8. One read was completely wrong.
 
 ### 4.5 Tables, Graphs, Images and Measurements
 
-- [ ] Add a chart of accuracy by condition (daylight, evening, dirty, angled, glare) once the blind test is done.
+| Measurement | Status |
+| --- | --- |
+| Detector and reader accuracy on dataset test splits | Measured (Section 4.4) |
+| Plate accuracy on live Pi-camera photographs | Not yet measured systematically |
+| RFID first read after boot | About 1 to 2 seconds, observed |
+| Boot time, power draw, battery runtime | Not yet measured |
 
 ## 5. Discussion
 
 ### 5.1 Interpretation of Results
 
-At 76.24% exact match on the cleaned test set, about one plate in four is misread, so a correct vehicle can be shown as MISMATCH. The blind-test result will show whether the figure holds on plates photographed at the gate.
+On the dataset test splits the pipeline reads about 93 to 94% of plates exactly. These numbers come from dataset images, not from the Pi camera. A real outdoor test reportedly performed worse than the dataset figures, and the likely cause is domain shift: glare, angle, distance, focus and exposure differ from the training images. This is the largest accuracy unknown in the project, and it is reported here as such.
 
 ### 5.2 System Performance Analysis
 
-The system limits the effect of misreads in three ways: a read that cannot fit the plate pattern returns no plate (NO PLATE), the operator can override a result with a recorded reason, and the plate format is fixed to LLL-NNN-LL.
-
-- [ ] Add speed and battery findings once measured.
+Three features limit the cost of a misread. A confidence threshold of 0.85 sends uncertain reads to the gateman. Fuzzy matching accepts a one-character difference at exit, which covers the dropped and swapped characters that dominate the reader's errors. A logged override lets the gateman decide a result, and every override and edit is recorded, so the decision can be audited. The reader's look-alike confusions (B and 8) suggest that the one-character tolerance is well matched to its failure mode, though a tolerance this loose also raises the chance of accepting a wrong vehicle, and that trade-off has not been measured.
 
 ### 5.3 Comparison with Previous Studies
 
-Yaacob et al. report 80% plate recognition accuracy at a campus gate [1]. The figures are not directly comparable, because the datasets and the definition of accuracy differ.
+Yaacob et al. report 80% plate recognition accuracy at a campus gate [1], and Mohandes et al. report 94% ALPR recognition on untagged vehicles [4]. SVIAMS's 91.7% reader exact match and 93 to 94% end-to-end figures are in the same range, but the datasets differ and SVIAMS's figures come from a held-out split of its own data, so they should not be read as a like-for-like win.
 
 ### 5.4 Strengths of the Developed System
 
-- It pairs a plate read with a card, which a plate-only system does not do.
-- It is portable and battery powered.
-- It keeps a searchable log, replacing the paper book.
-- The plate model is trained on real plates from the FUNAAB gate.
+- Two independent identifiers, a plate and a tag, are checked at exit.
+- It is handheld and battery powered by design, with a live-preview touchscreen interface.
+- The plate model is lightweight and runs on the Pi's CPU, and is trained on locally collected Nigerian plates.
+- A guard override and manual correction keep a person in control, and are logged.
+- The bill of materials is ₦285,338, well under the earlier proposal.
 
 ### 5.5 Challenges and Limitations
 
-- Dirt, glare, angle and poor light lower plate accuracy.
-- The model is not yet tested on fresh plates with the device's camera.
-- It runs on a Raspberry Pi 4 CPU, so speed depends on the ONNX export.
-- One gate and one plate format only.
+- Accuracy is validated on dataset splits, not yet on live camera conditions.
+- The battery system is not yet reliable.
+- The resistive touchscreen needs firm presses.
+- The system logs and verifies but does not enforce access.
+- Only standard Nigerian plates are supported.
 
 ## 6. Conclusion and Future Work
 
 ### 6.1 Conclusion
 
-To be written once the blind test and the hardware tests are done, so that each objective in Section 1.3 is answered with a number.
+SVIAMS is a handheld unit that verifies that the vehicle leaving is the vehicle that entered, using its plate and a reusable RFID tag. The kiosk application, admin website and plate pipeline run on a Raspberry Pi 4B. On dataset test splits the YOLOv8n and LPRNet pipeline reaches about 93 to 94% exact match. The system keeps a person in control through a confidence threshold, fuzzy matching and a logged override. Two objectives remain open: accuracy on live Pi-camera images has not been measured systematically, and the battery supply does not yet power the Pi reliably.
 
 ### 6.2 Recommendations
 
-- [ ] Draft after testing. Likely candidates: a light for low-light plates, a plate-confirmation screen so the operator can correct a read, and near-match flagging at exit.
+- Collect Pi-camera plate photographs in realistic conditions (distance, angle, glare, night), report the true accuracy, and retrain if needed.
+- Diagnose the battery brownout. If it cannot be resolved, adopt direct 5 V power and keep the battery as documented future work.
+- Add safe shutdown or low-battery handling so that power loss does not corrupt the SD card, and keep a backup image of it.
+- Change and secure the admin password, and keep the admin site on the local network.
 
 ### 6.3 Future Work
 
-- [ ] Candidates: a plate detector in place of a fixed crop, barrier control, and syncing logs to a central server.
+- Finish enclosure printing and assembly, with ventilation for the charger and buck converter.
+- Mount the unit on a purpose-built trolley with a control button on the handle.
+- Record boot time, RFID read time, power draw and battery runtime.
 
 ## End matter
 
 ### Acknowledgment
 
-- [ ] Optional. Name the trainer, the supervisor and anyone who helped collect plate photos.
+The authors thank the project supervisor, Dr. Mrs. Durodola, the Head of Department for guiding the direction of the project, and the annotators who compiled the plate dataset.
 
 ### References
 
@@ -341,6 +265,44 @@ To be written once the blind test and the hardware tests are done, so that each 
 
 [2] C. Liew, "Moving camera automatic number plate recognition using neural network in Android platform," M.S. thesis, Faculty of Computing and Informatics, Universiti Malaysia Sabah, 2019. [Online](https://eprints.ums.edu.my/25121/)
 
+[3] N. Mufti and S. A. A. Shah, "Automatic number plate recognition: A detailed survey of relevant algorithms," *Sensors*, vol. 21, no. 9, p. 3028, 2021, doi: 10.3390/s21093028. [Online](https://pmc.ncbi.nlm.nih.gov/articles/PMC8123416)
+
+[4] M. Mohandes, M. Deriche, H. Ahmadi, M. Kousa, and A. Balghonaim, "An intelligent system for vehicle access control using RFID and ALPR technologies," *Arab. J. Sci. Eng.*, vol. 41, no. 9, pp. 3521-3530, 2016, doi: 10.1007/s13369-016-2136-0. [Online](https://pure.kfupm.edu.sa/en/publications/an-intelligent-system-for-vehicle-access-control-using-rfid-and-a/)
+
+[5] C. F. Chisowa, "Development of a two-factor authentication for vehicle parking space control based on automatic number plate recognition and radio frequency identification," thesis, The University of Zambia, 2019. [Online](https://dspace.unza.zm/items/3afd3934-8ccf-4906-819c-278bf4e6aaba)
+
+[6] E. D. Widianto, H. M. Wijaya, and I. P. Windasari, "RFID based parking system and vehicle plate number image recognition," *Jurnal Teknologi dan Sistem Komputer*, Diponegoro University, 2017. [Online](https://libmast.utm.my/Record/doaj.art-ffbec0af528d4085b847eb74d08855fc)
+
 ### Appendices
 
-- [ ] Circuit and wiring diagrams, key code extracts, the full test data, and component specifications.
+**Appendix A: RC522 wiring (SPI1)**
+
+| RC522 signal | Pi header pin |
+| --- | --- |
+| SDA | 12 |
+| SCK | 40 |
+| MOSI | 38 |
+| MISO | 35 |
+| RST | 29 |
+| 3.3 V | 17 |
+| GND | 14 |
+
+Library call: MFRC522 with bus 1, device 0, pin_mode 10, pin_rst 29. Overlay: `spi1-1cs`. Display touch: `ads7846` overlay (cs=0, penirq=25, xohms=150).
+
+**Appendix B: Component dimensions used for the enclosure (from datasheets)**
+
+| Component | Dimensions (mm) |
+| --- | --- |
+| Raspberry Pi 4B | 85 x 56 |
+| Camera | about 25 x 24 x 10 |
+| Display | 56 x 85.5 |
+| 18650 cell | 18 x 64.8 |
+| 2S BMS | 41 x 16 x 3.5 |
+| XL4015 converter | 51 x 26.3 x 14 |
+| MFRC522 | 59.9 x 39.7 |
+| Card | 85.5 x 54 |
+| Key fob | 28 x 35.3 x 4 |
+
+**Appendix C: Budget**
+
+The agreed bill of materials totals ₦285,338, against ₦734,500 for the earlier proposal using a Raspberry Pi 5 and Camera Module 3. Enclosure printing through the department is budgeted at about ₦30,000.
